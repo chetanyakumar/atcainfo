@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# atcAInfo
 
-## Getting Started
+Modern Next.js website for [atcainfo.com](https://atcainfo.com) — enterprise AI, Database MCP, and data consulting.
 
-First, run the development server:
+## Run locally
 
-```bash
+**Folder:** open a terminal in `atcainfo-main` (the folder with `package.json`).  
+**Do not** use `atcainfo-main\web` — that folder no longer exists.
+
+### Option A — double-click (Windows)
+
+Run `start-dev.bat` in the project folder.
+
+### Option B — terminal
+
+```powershell
+cd C:\Users\cktha\OneDrive\Desktop\atcainfo-main
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser (not `index.html`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Troubleshooting
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Problem | Fix |
+|---------|-----|
+| `package.json` not found | You're in the wrong folder; use `atcainfo-main`, not `web` |
+| Browser hangs / won't open | **OneDrive slows first compile (~30–60s).** Wait until terminal shows compile done, then refresh |
+| `500` / `ENOENT routes-manifest.json` | Run **`npm run clean`** then **`npm run dev:webpack`** (or use `start-dev.bat`) |
+| `EBUSY` / build errors | Project is in OneDrive — move to `C:\Projects\atcainfo-main` or pause OneDrive sync |
+| Port 3000 in use | `Get-Process node \| Stop-Process -Force` then run again |
+| `npm build` fails | Use `npm run build` (with `run`) |
+| Dev too slow on OneDrive | Use **`npm run preview:build`** — builds once, then opens static site instantly |
 
-## Learn More
+**Fastest way to view the site (OneDrive users):**
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+cd C:\Users\cktha\OneDrive\Desktop\atcainfo-main
+npm run preview:build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Then open http://localhost:3000 (static files from `out/` — no slow dev compile).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
+The site is built as a static export and deployed to GitHub Pages via GitHub Actions.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push to `main` (or `master`)
+2. In repo **Settings → Pages**, set source to **GitHub Actions**
+3. Ensure custom domain `atcainfo.com` is configured (CNAME in `public/CNAME`)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Manual production build:
+
+```bash
+npm run build
+# Static files are in the `out/` folder
+```
+
+## Project structure
+
+```
+src/app/          # Pages
+src/components/   # UI sections
+src/components/animations/  # Framer Motion + lazy Three.js scenes
+src/data/         # Editable content
+public/images/    # Images
+```
+
+### Animations & 3D
+
+- **Framer Motion** — shared presets in `src/lib/motion.ts`; components in `src/components/animations/motion/`
+- **Three.js / R3F / Drei** — lazy-loaded via `src/components/animations/three/` (`LazyHeroBackground` on homepage hero)
+- Add new 3D scenes under `animations/three/scenes/` and lazy-load with `lazyThreeScene()` in `LazyCanvas.tsx`
+

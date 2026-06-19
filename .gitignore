@@ -13,7 +13,7 @@
 # testing
 /coverage
 
-# next.js
+# next.js (cache may live in %LOCALAPPDATA%\atcainfo-next-cache)
 /.next/
 /out/
 

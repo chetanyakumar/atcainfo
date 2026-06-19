@@ -1,26 +1,407 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --color-brand-dark: #0f172a;
+  --color-brand-cyan: #06b6d4;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: #06b6d4;
+  color: white;
+}
+
+/* ── Site ambient background layers ── */
+
+.site-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.site-ambient__base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    165deg,
+    #f8fafc 0%,
+    #f1f5f9 40%,
+    #f8fafc 100%
+  );
+}
+
+.site-ambient__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  will-change: transform, opacity;
+}
+
+.site-ambient__glow--cyan {
+  top: -12%;
+  right: -8%;
+  width: 55vw;
+  max-width: 640px;
+  height: 55vw;
+  max-height: 640px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.14) 0%, transparent 70%);
+  animation: ambient-drift-cyan 22s ease-in-out infinite;
+}
+
+.site-ambient__glow--blue {
+  bottom: -15%;
+  left: -10%;
+  width: 50vw;
+  max-width: 560px;
+  height: 50vw;
+  max-height: 560px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+  animation: ambient-drift-blue 26s ease-in-out infinite;
+}
+
+.site-ambient__glow--depth {
+  top: 42%;
+  left: 38%;
+  width: 38vw;
+  max-width: 420px;
+  height: 38vw;
+  max-height: 420px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.06) 0%, transparent 72%);
+  animation: ambient-drift-depth 30s ease-in-out infinite;
+}
+
+.site-ambient__grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  background-image:
+    linear-gradient(rgba(6, 182, 212, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6, 182, 212, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, black 20%, transparent 100%);
+}
+
+.site-ambient__particles {
+  position: absolute;
+  inset: 0;
+}
+
+.site-ambient__particle {
+  position: absolute;
+  border-radius: 50%;
+  background: #06b6d4;
+  box-shadow: 0 0 6px rgba(6, 182, 212, 0.45);
+  animation: ambient-float linear infinite;
+}
+
+.site-ambient__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    rgba(248, 250, 252, 0.4) 100%
+  );
+}
+
+@keyframes ambient-drift-cyan {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(-4%, 3%) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes ambient-drift-blue {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(5%, -4%) scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes ambient-drift-depth {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate(-3%, -5%) scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+@keyframes ambient-float {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.15;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-28px) translateX(6px);
+    opacity: 0.35;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-52px) translateX(-4px);
+    opacity: 0.1;
+  }
+}
+
+/* Mobile: static glows, lighter grid — no particle DOM (component unmounted) */
+@media (max-width: 767px) {
+  .site-ambient__glow {
+    animation: none;
+    filter: blur(64px);
+    opacity: 0.65;
+  }
+
+  .site-ambient__glow--depth {
+    display: none;
+  }
+
+  .site-ambient__grid {
+    opacity: 0.28;
+    background-size: 40px 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-ambient__glow,
+  .site-ambient__particle {
+    animation: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Hero section — world-class cinematic background video hero
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Background grid ── */
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.15;
+  background-image:
+    linear-gradient(rgba(0, 217, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 217, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 5%, transparent 100%);
+  animation: hero-grid-drift 40s linear infinite;
+}
+
+@keyframes hero-grid-drift {
+  0%   { background-position: 0 0, 0 0; }
+  100% { background-position: 56px 56px, 56px 56px; }
+}
+
+/* ── Primary CTA button — cyan gradient with glow + light sweep ── */
+.hero-btn-primary {
+  background: linear-gradient(135deg, #00D9FF 0%, #00BFFF 40%, #0090CC 100%);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  box-shadow:
+    0 0 20px rgba(0, 217, 255, 0.3),
+    0 6px 24px -6px rgba(0, 217, 255, 0.2);
+  transition: box-shadow 350ms ease, filter 350ms ease, background-position 500ms ease;
+  cursor: pointer;
+}
+
+/* Light sweep pseudo-element */
+.hero-btn-primary::before,
+.hero-btn-secondary::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.15) 40%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0.15) 60%,
+    transparent 100%
+  );
+  transition: left 600ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-btn-primary:hover::before,
+.hero-btn-secondary:hover::before {
+  left: 100%;
+}
+
+.hero-btn-primary:hover {
+  background-position: 100% 50%;
+  filter: brightness(1.12);
+  box-shadow:
+    0 0 40px rgba(0, 217, 255, 0.5),
+    0 0 80px rgba(0, 217, 255, 0.15),
+    0 16px 48px -12px rgba(0, 217, 255, 0.35);
+}
+
+.hero-btn-primary:active {
+  filter: brightness(1.05);
+  box-shadow:
+    0 0 16px rgba(0, 217, 255, 0.35),
+    0 4px 16px -4px rgba(0, 217, 255, 0.2);
+}
+
+/* ── Secondary CTA — glass border button + light sweep ── */
+.hero-btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 rgba(0, 217, 255, 0);
+  transition: box-shadow 350ms ease, background 350ms ease, border-color 350ms ease, filter 350ms ease;
+  cursor: pointer;
+}
+
+.hero-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(0, 217, 255, 0.4);
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 24px rgba(0, 217, 255, 0.2),
+    0 8px 32px -8px rgba(0, 217, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.hero-btn-secondary:active {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 0 12px rgba(0, 217, 255, 0.12),
+    0 2px 8px -4px rgba(0, 217, 255, 0.08);
+}
+
+/* ── Trust panel glassmorphism ── */
+.hero-trust-glass {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ── Trusted logos ── */
+.hero-trusted-logo {
+  transition: color 0.3s ease, opacity 0.3s ease;
+  opacity: 0.65;
+}
+
+.hero-trusted-logo:hover {
+  color: #00D9FF !important;
+  opacity: 1;
+}
+
+/* ── Glow pulse animation ── */
+.hero-glow-pulse {
+  animation: hero-glow-pulse 5s ease-in-out infinite;
+}
+
+@keyframes hero-glow-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(1);    }
+  50%      { opacity: 1;   transform: scale(1.12); }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow-pulse,
+  .hero-grid-bg {
+    animation: none !important;
+  }
+  .hero-btn-primary::before,
+  .hero-btn-secondary::before {
+    display: none;
+  }
+  .hero-btn-primary:hover,
+  .hero-btn-secondary:hover {
+    filter: none !important;
+  }
+}
+
+/* ── Mobile optimizations ── */
+@media (max-width: 767px) {
+  .hero-grid-bg {
+    display: none;
+  }
+  .hero-section video {
+    object-position: 65% center;
+  }
+  .hero-heading {
+    font-size: 2.25rem !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Contact form card
+   ═══════════════════════════════════════════════════════════ */
+
+.contact-form-card {
+  position: relative;
+  transition: box-shadow 400ms ease, transform 400ms ease;
+}
+
+.contact-form-card:hover {
+  box-shadow:
+    0 20px 60px -16px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(6, 182, 212, 0.06);
+  transform: translateY(-2px);
+}
+
+/* Subtle top accent glow */
+.contact-form-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.3), transparent);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.contact-form-card:hover::before {
+  opacity: 1;
+}
+
+@media (max-width: 639px) {
+  .contact-form-card {
+    padding: 1.5rem !important;
+    border-radius: 1.25rem !important;
+  }
 }
